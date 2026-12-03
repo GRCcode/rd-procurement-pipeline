@@ -10,6 +10,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
+from rd_procurement.security import redact_pii_dict
+
 logger = logging.getLogger(__name__)
 
 
@@ -169,12 +171,21 @@ def validate_bronze_endpoint(
                         extra_seen.update(parsed.model_extra.keys())
                 except (json.JSONDecodeError, ValidationError) as exc:
                     report.quarantined_rows += 1
+                    try:
+                        raw_obj = json.loads(line)
+                        safe_raw: Any = (
+                            redact_pii_dict(raw_obj)
+                            if isinstance(raw_obj, dict)
+                            else str(raw_obj)[:500]
+                        )
+                    except json.JSONDecodeError:
+                        safe_raw = line[:500]
                     quarantined_records.append(
                         {
                             "source_file": str(fpath.name),
                             "line": line_no,
                             "error": str(exc)[:400],
-                            "raw": line[:1000],
+                            "raw": safe_raw,
                         }
                     )
 

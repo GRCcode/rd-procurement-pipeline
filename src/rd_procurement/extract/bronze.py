@@ -12,6 +12,7 @@ from typing import Any
 from rd_procurement.config import Settings
 from rd_procurement.extract.client import DGCPClient
 from rd_procurement.extract.manifest import EndpointManifest, RunManifest
+from rd_procurement.security import validate_safe_id
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +22,7 @@ DEFAULT_ENDPOINTS: tuple[str, ...] = (
     "contratos",
     "ofertas",
 )
+ALLOWED_ENDPOINTS: frozenset[str] = frozenset(DEFAULT_ENDPOINTS)
 
 
 def _write_jsonl_gz(path: Path, rows: list[dict[str, Any]], run_id: str, ingested_at: str) -> None:
@@ -46,7 +48,13 @@ def extract_to_bronze(
     cfg = settings or Settings()
     eff_pages = pages if pages is not None else cfg.default_pages
     eff_limit = limit if limit is not None else cfg.default_limit
-    eff_run_id = run_id or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    eff_run_id = validate_safe_id(
+        run_id or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ"),
+        label="run_id",
+    )
+    for ep in endpoints:
+        if ep not in ALLOWED_ENDPOINTS:
+            raise ValueError(f"Endpoint no permitido: {ep!r}")
     ingested_at = datetime.now(UTC).isoformat()
 
     manifest = RunManifest(run_id=eff_run_id)

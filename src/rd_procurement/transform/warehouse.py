@@ -14,6 +14,7 @@ from rd_procurement.contracts.models import (
     ContractReport,
     validate_bronze_endpoint,
 )
+from rd_procurement.security import sql_escape_literal
 from rd_procurement.transform.quality import QualityReport, run_quality_checks
 
 logger = logging.getLogger(__name__)
@@ -21,18 +22,18 @@ logger = logging.getLogger(__name__)
 
 def _render_sql(sql_text: str, settings: Settings) -> str:
     replacements = {
-        "{{bronze_dir}}": settings.bronze_dir.as_posix(),
-        "{{seeds_dir}}": settings.seeds_dir.as_posix(),
-        "{{cohort_maturation_days}}": str(settings.cohort_maturation_days),
-        "{{award_overrun_tolerance}}": str(settings.award_overrun_tolerance),
-        "{{outlier_z_threshold}}": str(settings.outlier_z_threshold),
-        "{{outlier_min_group_size}}": str(settings.outlier_min_group_size),
-        "{{short_window_percentile}}": str(settings.short_window_percentile),
-        "{{short_window_min_group_size}}": str(settings.short_window_min_group_size),
-        "{{concentration_share_threshold}}": str(settings.concentration_share_threshold),
-        "{{concentration_min_contracts}}": str(settings.concentration_min_contracts),
-        "{{split_window_days}}": str(settings.split_window_days),
-        "{{split_min_contracts}}": str(settings.split_min_contracts),
+        "{{bronze_dir}}": sql_escape_literal(settings.bronze_dir.as_posix()),
+        "{{seeds_dir}}": sql_escape_literal(settings.seeds_dir.as_posix()),
+        "{{cohort_maturation_days}}": str(int(settings.cohort_maturation_days)),
+        "{{award_overrun_tolerance}}": str(float(settings.award_overrun_tolerance)),
+        "{{outlier_z_threshold}}": str(float(settings.outlier_z_threshold)),
+        "{{outlier_min_group_size}}": str(int(settings.outlier_min_group_size)),
+        "{{short_window_percentile}}": str(float(settings.short_window_percentile)),
+        "{{short_window_min_group_size}}": str(int(settings.short_window_min_group_size)),
+        "{{concentration_share_threshold}}": str(float(settings.concentration_share_threshold)),
+        "{{concentration_min_contracts}}": str(int(settings.concentration_min_contracts)),
+        "{{split_window_days}}": str(int(settings.split_window_days)),
+        "{{split_min_contracts}}": str(int(settings.split_min_contracts)),
     }
     rendered = sql_text
     for key, val in replacements.items():

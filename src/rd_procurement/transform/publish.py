@@ -8,6 +8,7 @@ from pathlib import Path
 import duckdb
 
 from rd_procurement.config import Settings
+from rd_procurement.security import sql_escape_literal
 
 logger = logging.getLogger(__name__)
 
@@ -35,9 +36,8 @@ def publish_gold_snapshot(
     try:
         for table in PUBLISHED_TABLES:
             out_path = cfg.published_dir / f"{table}.parquet"
-            db.execute(
-                f"COPY {table} TO '{out_path.as_posix()}' (FORMAT PARQUET, COMPRESSION ZSTD);"
-            )
+            safe_out = sql_escape_literal(out_path.as_posix())
+            db.execute(f"COPY {table} TO '{safe_out}' (FORMAT PARQUET, COMPRESSION ZSTD);")
             written.append(out_path)
             logger.info("Publicado %s", out_path)
         return written

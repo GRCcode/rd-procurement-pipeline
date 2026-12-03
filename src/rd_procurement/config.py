@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,12 +30,19 @@ class Settings(BaseSettings):
     # API DGCP
     api_base_url: str = "https://datosabiertos.dgcp.gob.do/api-dgcp/v1"
     user_agent: str = "rd-procurement-pipeline/0.1.0 (open-data-analytics)"
-    connect_timeout_s: float = 5.0
-    read_timeout_s: float = 60.0
-    throttle_s: float = 0.2
-    max_retries: int = 5
-    default_limit: int = 250
-    default_pages: int = 10
+    connect_timeout_s: float = Field(default=5.0, gt=0.0, le=60.0)
+    read_timeout_s: float = Field(default=60.0, gt=0.0, le=300.0)
+    throttle_s: float = Field(default=0.2, ge=0.0, le=10.0)
+    max_retries: int = Field(default=5, ge=1, le=10)
+    default_limit: int = Field(default=250, ge=1, le=1000)
+    default_pages: int = Field(default=10, ge=1, le=500)
+
+    @field_validator("api_base_url")
+    @classmethod
+    def _validate_https(cls, v: str) -> str:
+        if not v.startswith("https://"):
+            raise ValueError("api_base_url debe usar HTTPS (https://)")
+        return v.rstrip("/")
 
     # Parámetros analíticos y de señales
     cohort_maturation_days: int = 30
