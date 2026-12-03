@@ -339,3 +339,22 @@ rd-procurement-pipeline/
 4. **"¿Cómo garantizas la idempotencia?"** — Bronze es inmutable y está particionado por corrida, Silver deduplica por llave natural, Gold se reconstruye dentro de una transacción, y hay un test que compara dos corridas.
 5. **"¿Por qué DuckDB y no Postgres o Spark?"** — La carga es analítica (OLAP), de cientos de miles de filas, en una máquina de 16 GB: DuckDB da rendimiento columnar sin servidor. Si el volumen creciera, el SQL se adapta a motores como BigQuery o Snowflake con cambios menores de dialecto.
 6. **"¿Qué pasó con el cambio de ley?"** — Los datos mezclan modalidades de la Ley 340-06 y de la 47-25. Lo modelé con una tabla semilla de modalidades, en lugar de dejarlas escritas en el SQL.
+
+---
+
+## 11. Registro de cambios ejecutados (Fases 1–4 completadas)
+
+Todas las fases base (**Fases 1, 2, 3 y 4**) fueron implementadas y verificadas:
+
+- **Tamaño de página fijado en `250` por evidencia empírica:** El benchmark real (`rdp benchmark-api --pages 15`) mostró 6.7% de errores HTTP 500 con `limit=250` frente a 13.3% (`500`) y 26.7% (`1000`), debido a registros corruptos en el servidor de origen.
+- **Lectura JSON robusta en DuckDB 2.0:** `sql/silver/*.sql` usa `read_json(..., columns={...: 'VARCHAR'})` + `TRY_CAST` en lugar de `all_varchar` (no soportado en `read_json` de DuckDB 2.0).
+- **Cohorte configurable (`cohort_maturation_days`):** 30 días por defecto en producción; `0` días en `rdp demo` y pruebas cortas para evitar cohortes vacías.
+- **Hardening de seguridad (`src/rd_procurement/security.py`):**
+  - Validación obligatoria de HTTPS en `api_base_url`.
+  - Allow-list de endpoints y regex estricta para `run_id` (previene *path traversal*).
+  - Escape de literales de ruta en SQL y consultas 100% parametrizadas (`?`) en FastAPI.
+  - Allow-list `Literal` para `order_by` y límites estrictos de paginación en FastAPI.
+  - Redacción automática de campos PII en cuarentena (`[REDACTED]`) y sanitización de URLs externas (`http`/`https` únicamente, bloqueando `javascript:`/`data:`).
+  - Cabeceras de seguridad HTTP (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`) y escucha local `127.0.0.1` por defecto en `rdp serve`.
+- **Fase 4 completada:** API FastAPI (`src/rd_procurement/api/`) con fallback automático a Parquet publicado, Dashboard Streamlit + Plotly (`app/dashboard.py`), `requirements.txt` para despliegue en Streamlit Community Cloud, y CI actualizado con `--all-extras`.
+

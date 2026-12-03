@@ -187,5 +187,26 @@ def benchmark_api(
             )
 
 
+@app.command()
+def serve(
+    host: str = typer.Option("127.0.0.1", help="Host de escucha (127.0.0.1 por seguridad)."),
+    port: int = typer.Option(8000, help="Puerto HTTP de la API FastAPI."),
+) -> None:
+    """Inicia la API REST analítica (FastAPI + Swagger en /docs) en modo solo lectura."""
+    try:
+        import uvicorn
+    except ImportError as exc:
+        typer.echo(
+            "Falta el extra [api]. Instala con: uv sync --extra api (o pip install -e '.[api]')",
+            err=True,
+        )
+        raise typer.Exit(code=1) from exc
+
+    typer.echo(
+        f"Iniciando API FastAPI en http://{host}:{port} (Swagger: http://{host}:{port}/docs)"
+    )
+    uvicorn.run("rd_procurement.api.main:app", host=host, port=port, reload=False)
+
+
 if __name__ == "__main__":
     app()

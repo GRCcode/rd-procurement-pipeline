@@ -2,7 +2,7 @@
 
 Pipeline de datos **Medallion (`Bronze → Silver → Gold`)**, control de calidad y motor de señales de riesgo (*audit red flags*) sobre las **Compras Públicas de la República Dominicana** usando la API oficial de la [Dirección General de Contrataciones Públicas (DGCP)](https://datosabiertos.dgcp.gob.do/api-dgcp/v1).
 
-> **Stack:** Python 3.12 · DuckDB · Apache Parquet · Pydantic v2 · httpx + tenacity · Typer · Pytest + respx · Ruff · GitHub Actions
+> **Stack:** Python 3.12 · DuckDB · Apache Parquet · Pydantic v2 · httpx + tenacity · FastAPI · Streamlit + Plotly · Typer · Pytest + respx · Ruff · GitHub Actions
 
 ---
 
@@ -15,20 +15,30 @@ git clone <URL-DEL-REPO>
 cd rd-procurement-pipeline
 
 # Opción A — con uv (recomendado, ~10 s)
-uv sync --extra dev
+uv sync --all-extras
 uv run rdp demo
 
 # Opción B — con pip estándar (Python 3.11–3.13)
 python -m venv .venv && .venv/Scripts/activate   # Linux/macOS: source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[api,dashboard,dev]"
 rdp demo
 ```
 
-Para correr la suite completa de tests (100% offline con mocks HTTP y DuckDB en memoria):
+### Levantar la API REST (Swagger) y el Dashboard visual
 
 ```bash
-uv run pytest -v
-uv run ruff check .
+# API REST en solo lectura (Swagger interactivo en http://127.0.0.1:8000/docs)
+rdp serve
+
+# Dashboard interactivo (lee directamente data/published/*.parquet sin correr extracción)
+streamlit run app/dashboard.py
+```
+
+Para correr la suite completa de tests (100% offline con mocks HTTP, DuckDB en memoria, FastAPI TestClient y pruebas de seguridad):
+
+```bash
+pytest -v
+ruff check .
 ```
 
 ### Ejecutar con datos reales en vivo (API DGCP)
@@ -105,8 +115,18 @@ El patrón de páginas fallidas (página 12 en `limit=250`, página 6 en `500`, 
 | `rdp transform --maturation-days 30` | Ejecuta contratos Pydantic, Silver, Gold (transaccional) y checks de calidad. |
 | `rdp verify --max-candidates 30` | Confirma o descarta señales `single_bid` consultando `/ofertas?proceso=X`. |
 | `rdp publish` | Exporta los marts y señales Gold a Parquet ZSTD en `data/published/`. |
+| `rdp serve` | Inicia la API REST FastAPI (solo lectura) con Swagger en `/docs`. |
 | `rdp run` | Ejecuta el flujo completo (`extract → transform → verify → publish`). |
 | `rdp benchmark-api` | Mide latencia y tasa de error HTTP 500 por tamaño de página. |
+
+---
+
+## Seguridad y buenas prácticas implementadas
+
+- **Sin inyección SQL:** todas las consultas en FastAPI usan parámetros `?` y allow-list estricta (`Literal`) para `order_by`; las rutas en DuckDB se escapan explícitamente.
+- **Solo lectura en consumo:** FastAPI abre DuckDB con `read_only=True` (con fallback a `data/published/*.parquet`) y escucha en `127.0.0.1` por defecto.
+- **Privacidad (PII):** columnas de contacto personal (`telefono`, `correo`, `direccion`) excluidas en Silver, redactadas como `[REDACTED]` en cuarentena y verificadas con un check bloqueante en Gold.
+- **Sanitización de URLs y cabeceras HTTP:** solo se permiten URLs `http`/`https` (bloquea `javascript:`/`data:`), HTTPS obligatorio en `api_base_url`, y cabeceras `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy`.
 
 ---
 

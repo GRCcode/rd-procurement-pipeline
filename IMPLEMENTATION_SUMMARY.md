@@ -1,6 +1,6 @@
-# Resumen de Implementación — Fases 1, 2 y 3
+# Resumen de Implementación — Fases 1, 2, 3 y 4 (Proyecto Completo)
 
-Documento conciso con todo lo construido, cómo se implementó y qué soluciones se eligieron o descartaron.
+Documento conciso con todo lo construido, cómo se implementó, las medidas de seguridad aplicadas y qué soluciones se eligieron o descartaron.
 
 ---
 
@@ -24,6 +24,12 @@ Documento conciso con todo lo construido, cómo se implementó y qué soluciones
   - `src/rd_procurement/transform/publish.py`: exportación a Parquet ZSTD en `data/published/`.
   - `rdp demo`: ejecución offline completa en < 5 s sobre fixtures embebidos (`tests/fixtures/demo_data/bronze/`).
   - **Tests + CI:** 11 tests offline (`pytest` + `respx` + DuckDB en memoria) cubriendo cliente, contratos, idempotencia, PII, cada una de las 6 señales (casos positivos y negativos), verificación dirigida y CLI `rdp demo`, más `.github/workflows/ci.yml`.
+
+- **Fase 4 — API REST, Dashboard, Seguridad y Empaquetado:**
+  - `src/rd_procurement/security.py`: utilidades centralizadas de seguridad (escape SQL de rutas, validación de `run_id`/endpoints contra *path traversal*, sanitización de URLs `http`/`https` y redacción `[REDACTED]` de PII en cuarentena).
+  - `src/rd_procurement/api/main.py` + `schemas.py`: API REST FastAPI de solo lectura (`GET /health`, `/kpis`, `/instituciones`, `/signals`, `/procesos/{codigo}`) con DuckDB `read_only=True`, fallback automático a `data/published/*.parquet`, queries 100% parametrizadas, allow-list para `order_by`, límites de paginación y cabeceras de seguridad HTTP. Comando CLI `rdp serve`.
+  - `app/dashboard.py` + `requirements.txt`: Dashboard interactivo en Streamlit + Plotly (tarjetas KPI, bloque fijo de metodología/limitaciones, Top 15 instituciones con HHI, procesos por modalidad/régimen legal y explorador filtrable de señales con enlaces sanitizados).
+  - **Tests + CI:** suite ampliada a 19 tests offline (`test_security.py`, `test_api.py`, `test_dashboard.py` sumados a Fases 1–3) y CI actualizado con `uv sync --all-extras`.
 
 ---
 

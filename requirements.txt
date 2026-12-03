@@ -1,0 +1,9 @@
+# Dependencias para despliegue directo en Streamlit Community Cloud (Python 3.12)
+duckdb>=1.1.0
+pandas>=2.2.0
+plotly>=5.24.0
+pyarrow>=17.0.0
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+streamlit>=1.39.0
+-e .
