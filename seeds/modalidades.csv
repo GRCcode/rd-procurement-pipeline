@@ -1,0 +1,15 @@
+modalidad,regimen,es_competitiva,es_minima_cuantia,grupo,fuente
+Compras por Debajo del Umbral,Ley 340-06,false,true,minima_cuantia,https://www.dgcp.gob.do/marco-legal/
+Contratación Directa Sujeta al Umbral,Ley 47-25,false,true,minima_cuantia,https://www.dgcp.gob.do/marco-legal/
+Compra Menor,Ley 340-06,true,false,contratacion_menor,https://www.dgcp.gob.do/marco-legal/
+Contratación Menor,Ley 47-25,true,false,contratacion_menor,https://www.dgcp.gob.do/marco-legal/
+Comparación de Precios,Ley 340-06,true,false,simplificada_comparacion,https://www.dgcp.gob.do/marco-legal/
+Contratación Simplificada,Ley 47-25,true,false,simplificada_comparacion,https://www.dgcp.gob.do/marco-legal/
+Licitación Pública Nacional,Mixto (340-06 / 47-25),true,false,licitacion_publica,https://www.dgcp.gob.do/marco-legal/
+Licitación Pública Internacional,Mixto (340-06 / 47-25),true,false,licitacion_publica,https://www.dgcp.gob.do/marco-legal/
+Licitación Pública,Ley 47-25,true,false,licitacion_publica,https://www.dgcp.gob.do/marco-legal/
+Licitación Pública Abreviada,Ley 47-25,true,false,licitacion_abreviada,https://www.dgcp.gob.do/marco-legal/
+Licitación Restringida,Ley 340-06,true,false,licitacion_restringida,https://www.dgcp.gob.do/marco-legal/
+Subasta Inversa,Mixto (340-06 / 47-25),true,false,subasta_inversa,https://www.dgcp.gob.do/marco-legal/
+Sorteo de Obras,Mixto (340-06 / 47-25),true,false,sorteo_obras,https://www.dgcp.gob.do/marco-legal/
+Procesos de Excepción,Mixto (340-06 / 47-25),false,false,excepcion,https://www.dgcp.gob.do/marco-legal/

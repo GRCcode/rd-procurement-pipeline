@@ -1,0 +1,10 @@
+anio,grupo,objeto_proceso,monto_min_dop,monto_max_dop,fuente
+2026,minima_cuantia,Bienes,0.01,268111.37,https://www.dgcp.gob.do/ (Resolución PNP-03-2026)
+2026,minima_cuantia,Servicios,0.01,268111.37,https://www.dgcp.gob.do/ (Resolución PNP-03-2026)
+2026,contratacion_menor,Bienes,268111.38,2010835.37,https://www.dgcp.gob.do/ (Resolución PNP-03-2026)
+2026,contratacion_menor,Servicios,268111.38,2010835.37,https://www.dgcp.gob.do/ (Resolución PNP-03-2026)
+2026,contratacion_menor,Obras,0.01,53622276.92,https://www.dgcp.gob.do/ (Resolución PNP-03-2026)
+2026,simplificada_comparacion,Bienes,2010835.38,6436757.50,https://www.dgcp.gob.do/ (Resolución PNP-03-2026)
+2026,simplificada_comparacion,Servicios,2010835.38,6436757.50,https://www.dgcp.gob.do/ (Resolución PNP-03-2026)
+2026,simplificada_comparacion,Obras,53622276.93,201083538.47,https://www.dgcp.gob.do/ (Resolución PNP-03-2026)
+2026,sorteo_obras,Obras,201083538.48,406713345.69,https://www.dgcp.gob.do/ (Resolución PNP-03-2026)
